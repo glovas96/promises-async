@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>async await</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <p><a href="index.html">← index</a></p>
+      <div class="card">
+        <h2>await и вложенный Promise</h2>
+        <button type="button" id="run">ещё раз</button>
+        <ol class="log" id="log"></ol>
+      </div>
+    </div>
+    <script>
+      const logEl = document.getElementById('log');
+      function say(t) {
+        console.log(t);
+        const li = document.createElement('li');
+        li.textContent = t;
+        logEl.appendChild(li);
+      }
+
+      async function run() {
+        logEl.textContent = '';
+        const nested = Promise.resolve(Promise.resolve(42));
+        say(`await once → ${await nested}`);
+        say(`typeof → ${typeof (await nested)}`);
+        say(
+          `double await → ${await (await nested)} (${typeof (await (await nested))})`
+        );
+
+        try {
+          await Promise.reject(new Error('await reject'));
+        } catch (err) {
+          say(`try/catch: ${err.message}`);
+        }
+      }
+      document.getElementById('run').addEventListener('click', run);
+      run();
+    </script>
+  </body>
+</html>

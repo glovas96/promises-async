@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>all vs allSettled</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <p><a href="index.html">← index</a></p>
+      <div class="card">
+        <h2>Promise.all и allSettled</h2>
+        <button type="button" id="run">ещё раз</button>
+        <ol class="log" id="log"></ol>
+      </div>
+    </div>
+    <script>
+      const logEl = document.getElementById('log');
+      function say(t) {
+        console.log(t);
+        const li = document.createElement('li');
+        li.textContent = t;
+        logEl.appendChild(li);
+      }
+      const ok = (v, ms) => new Promise((r) => setTimeout(() => r(v), ms));
+      const fail = (ms) =>
+        new Promise((_, rej) => setTimeout(() => rej(new Error('fail')), ms));
+
+      async function run() {
+        logEl.textContent = '';
+        try {
+          await Promise.all([ok('a', 30), fail(50), ok('c', 80)]);
+          say('all fulfilled');
+        } catch (err) {
+          say(`all rejected: ${err.message}`);
+        }
+
+        const settled = await Promise.allSettled([
+          ok('a', 20),
+          fail(40),
+          ok('c', 60),
+        ]);
+        settled.forEach((item, i) => {
+          if (item.status === 'fulfilled') say(`#${i} fulfilled ${item.value}`);
+          else say(`#${i} rejected ${item.reason.message}`);
+        });
+      }
+      document.getElementById('run').addEventListener('click', run);
+      run();
+    </script>
+  </body>
+</html>
