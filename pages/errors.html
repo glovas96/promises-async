@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ошибки</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <p><a href="index.html">← index</a></p>
+      <div class="card">
+        <h2>throw в then и в executor</h2>
+        <button type="button" id="run">ещё раз</button>
+        <ol class="log" id="log"></ol>
+      </div>
+    </div>
+    <script>
+      const logEl = document.getElementById('log');
+      function say(t) {
+        console.log(t);
+        const li = document.createElement('li');
+        li.textContent = t;
+        logEl.appendChild(li);
+      }
+      function run() {
+        logEl.textContent = '';
+        Promise.resolve()
+          .then(() => {
+            throw new Error('boom in then');
+          })
+          .catch((err) => say(`caught: ${err.message}`));
+
+        new Promise((resolve, reject) => {
+          reject(new Error('executor reject'));
+        })
+          .catch((err) => say(`executor: ${err.message}`))
+          .then(() => say('after catch — цепочка жива'));
+      }
+      document.getElementById('run').addEventListener('click', run);
+      run();
+    </script>
+  </body>
+</html>

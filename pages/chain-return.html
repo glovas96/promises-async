@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>return в then</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <p><a href="index.html">← index</a></p>
+      <div class="card">
+        <h2>С return и без</h2>
+        <button type="button" id="run">ещё раз</button>
+        <ol class="log" id="log"></ol>
+      </div>
+    </div>
+    <script>
+      const logEl = document.getElementById('log');
+      function say(t) {
+        console.log(t);
+        const li = document.createElement('li');
+        li.textContent = t;
+        logEl.appendChild(li);
+      }
+      function run() {
+        logEl.textContent = '';
+        Promise.resolve(1)
+          .then((n) => {
+            say(`step1 got ${n}`);
+            return n + 1;
+          })
+          .then((n) => say(`with return → ${n}`));
+
+        Promise.resolve(10)
+          .then((n) => {
+            say(`stepA got ${n}`);
+            n + 5;
+          })
+          .then((n) => say(`no return → ${n}`));
+      }
+      document.getElementById('run').addEventListener('click', run);
+      run();
+    </script>
+  </body>
+</html>
